@@ -24,13 +24,6 @@ The project features comprehensive platformer mechanics and fully implemented co
   - Player death handling and respawns.
   - Built-in Timer for speedrunning enthusiasts.
 
-## 🚀 How to Run Locally
-
-1. Download [Godot Engine](https://godotengine.org/download) (Version X.X - _put your version here, e.g., 3.5 or 4.2_).
-2. Clone this repository: `git clone [your-repo-link]`
-3. Open Godot, click `Import`, and select the `project.godot` file from the cloned folder.
-4. Press `F5` (or click the Play button in the top right corner) to run the game!
-
 ## 🧠 What I Learned
 
 Since this was a major Godot project for me, it was a huge learning experience. Key takeaways include:

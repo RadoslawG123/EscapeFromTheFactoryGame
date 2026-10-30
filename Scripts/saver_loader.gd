@@ -1,5 +1,8 @@
 extends Node
 
+var current_bonus_coins: int = 0
+var collected_coins_ids: Array = []
+
 func _ready() -> void:
 	if FileAccess.file_exists("user://savegame.tres"):
 		load_game()
@@ -45,6 +48,7 @@ func save_game():
 	saved_game.checkpoint_position = player.checkpointPosition
 	saved_game.deaths = player.deaths
 	saved_game.game_time = gui.seconds
+	saved_game.bonus_coins = current_bonus_coins
 	
 	ResourceSaver.save(saved_game, "user://savegame.tres")
 	print("The game is saved!")
@@ -63,3 +67,4 @@ func load_game():
 	player.position = saved_game.checkpoint_position
 	player.deaths = saved_game.deaths
 	gui.seconds = saved_game.game_time
+	saved_game.bonus_coins = current_bonus_coins

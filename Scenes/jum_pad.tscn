@@ -75,8 +75,6 @@ position = Vector2(0, -1.5)
 sprite_frames = SubResource("SpriteFrames_rmnrq")
 animation = &"Activation"
 autoplay = "Idle"
-frame = 5
-frame_progress = 1.0
 
 [node name="Area2D" type="Area2D" parent="." node_paths=PackedStringArray("sprite")]
 script = ExtResource("1_f4o2m")
