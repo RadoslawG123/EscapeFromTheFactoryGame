@@ -313,8 +313,10 @@ func run(direction, delta):
 func die():
 	deaths += 1
 	onTheSpikes = true
-	state = States.DEAD
 	
+	#if 
+	
+	state = States.DEAD
 	sprite.play("Die")
 	death_timer.start()
 

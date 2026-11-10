@@ -5,3 +5,4 @@ extends Resource
 @export var game_time: int
 @export var deaths: int
 @export var bonus_coins: int
+@export var collected_coins_ids: Array

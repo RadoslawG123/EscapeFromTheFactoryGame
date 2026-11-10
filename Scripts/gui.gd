@@ -2,6 +2,7 @@ extends Control
 
 @onready var deathsLabel: Label = $MarginContainer/VBoxContainer/HBoxContainer/DeathsLabel
 @onready var timeLabel: Label = $MarginContainer/VBoxContainer/HBoxContainer2/TimeLabel
+@onready var coinsLabel: Label = $MarginContainer/VBoxContainer/HBoxContainer3/CoinsLabel
 @onready var timer: Timer = $Timer
 
 var start: bool = false
@@ -24,6 +25,7 @@ func _on_timer_timeout() -> void:
 
 func update():
 	deathsLabel.text = str(player.deaths)
+	coinsLabel.text = str(SaverLoader.current_bonus_coins)
 	
 	if seconds > 0:
 		if seconds < 3600:

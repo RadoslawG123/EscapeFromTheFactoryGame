@@ -1,8 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://dhqknsh7bpvae"]
+[gd_scene load_steps=6 format=3 uid="uid://dhqknsh7bpvae"]
 
 [ext_resource type="Script" uid="uid://dytus0psytapu" path="res://Scripts/gui.gd" id="1_qyd3e"]
 [ext_resource type="Texture2D" uid="uid://cboq27bta5uxy" path="res://Assets/Others/RPG_Creature_Archetypes_Undead_Skull_Death.png" id="2_bm56d"]
 [ext_resource type="Texture2D" uid="uid://bhlljwqsfn2s0" path="res://Assets/Others/Software_Clock_Time_Wait_2.png" id="2_n5m23"]
+[ext_resource type="Texture2D" uid="uid://d1w3lvnsh14yh" path="res://Assets/Others/coin4_16x16.png" id="4_m6o0h"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8kag3"]
+atlas = ExtResource("4_m6o0h")
+region = Rect2(0, 0, 16, 16)
 
 [node name="GUI" type="Control"]
 layout_mode = 3
@@ -48,6 +53,21 @@ texture = ExtResource("2_bm56d")
 expand_mode = 2
 
 [node name="DeathsLabel" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 40
+text = "0"
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/HBoxContainer3"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_8kag3")
+expand_mode = 2
+
+[node name="CoinsLabel" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer3"]
 layout_mode = 2
 theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 40
