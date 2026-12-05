@@ -82,8 +82,8 @@ func _physics_process(delta):
 	if direction != 0 and state != States.WALL:
 		prev_direction = direction
 	
-	if Input.is_action_just_pressed("reload"):
-		get_tree().reload_current_scene()
+	#if Input.is_action_just_pressed("reload"):
+		#get_tree().reload_current_scene()
 	#if Input.is_action_just_pressed("exit"):
 		#get_tree().quit()
 	
