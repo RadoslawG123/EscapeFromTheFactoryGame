@@ -314,10 +314,13 @@ func run(direction, delta):
 		sprite.flip_h = direction < 0
 	
 func die():
+	# Ignore further spike contacts while already dead (e.g. touching
+	# tile spikes and a moving spike block at the same time).
+	if state == States.DEAD:
+		return
+		
 	deaths += 1
 	onTheSpikes = true
-	
-	#if 
 	
 	state = States.DEAD
 	sprite.play("Die")
