@@ -2,6 +2,12 @@ extends CharacterBody2D
 
 class_name Player
 
+## Signals
+# Emitted once when the player dies (start of the death animation).
+signal died
+# Emitted when the player has been moved back to the respawn point.
+signal respawned
+
 ## Exported variables
 @export var STARTING_POSITION := Vector2(-14.0, -9.0)
 @export var SPEED := 10400
@@ -325,6 +331,7 @@ func die():
 	state = States.DEAD
 	sprite.play("Die")
 	death_timer.start()
+	died.emit()
 
 func jump_pad():
 	jumpPadActivate = true
@@ -340,6 +347,7 @@ func _on_timer_timeout() -> void:
 	
 	state = States.IDLE
 	position = checkpointPosition
+	respawned.emit()
 
 ## Timeout - changing state after dash perform
 func _on_dash_timer_timeout() -> void:
