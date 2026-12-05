@@ -1370,6 +1370,7 @@ position = Vector2(4391, 192)
 [node name="Utilities" type="Node" parent="."]
 
 [node name="AudioStreamPlayer" parent="Utilities" instance=ExtResource("8_v158k")]
+process_mode = 3
 volume_db = 15.677
 
 [node name="CanvasLayer" type="CanvasLayer" parent="Utilities"]
