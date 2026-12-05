@@ -19,6 +19,7 @@ func _on_start_button_pressed() -> void:
 		
 	SaverLoader.current_bonus_coins = 0
 	SaverLoader.collected_coins_ids = []
+	SaverLoader.last_checkpoint = 0
 	
 	get_tree().set_auto_accept_quit(false)
 	

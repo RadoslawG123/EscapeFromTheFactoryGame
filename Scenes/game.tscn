@@ -1,6 +1,7 @@
 [gd_scene load_steps=41 format=3 uid="uid://b3r2inpgd56h0"]
 
 [ext_resource type="PackedScene" uid="uid://d3h7eqgdb8th4" path="res://Scenes/player.tscn" id="1_ebmjs"]
+[ext_resource type="Script" uid="uid://mq3i1flsbap8" path="res://Scripts/game.gd" id="1_vm72l"]
 [ext_resource type="Texture2D" uid="uid://dw8yeht3eibs8" path="res://Assets/Tileset/factory_.png" id="2_qxrlw"]
 [ext_resource type="Texture2D" uid="uid://d1tupy87121lo" path="res://Assets/Tileset/Tileset.png" id="3_exi56"]
 [ext_resource type="PackedScene" uid="uid://n5tv8pumcq4r" path="res://Scenes/jum_pad.tscn" id="4_3dryh"]
@@ -12,7 +13,6 @@
 [ext_resource type="PackedScene" uid="uid://ca6g1hsm0lgdq" path="res://Scenes/checkpoint.tscn" id="7_1l0tm"]
 [ext_resource type="PackedScene" uid="uid://bntxwclnmo8sp" path="res://Scenes/MovingBlocks/MB_B_Spikes.tscn" id="7_vm72l"]
 [ext_resource type="PackedScene" uid="uid://dn0vyxg7mxdcm" path="res://Scenes/MovingBlocks/MB_B_VSpikes.tscn" id="8_22asu"]
-[ext_resource type="Script" uid="uid://c1nx8x0fmehue" path="res://Scripts/saver_loader.gd" id="8_h4fw4"]
 [ext_resource type="PackedScene" uid="uid://4vx5gyvhj5km" path="res://Scenes/audio_stream_player.tscn" id="8_v158k"]
 [ext_resource type="PackedScene" uid="uid://dum6vnx7iglp6" path="res://Scenes/Trigger.tscn" id="11_fkdbe"]
 [ext_resource type="PackedScene" uid="uid://xpwbig4molmf" path="res://Scenes/Obstacles/OB_BoxI.tscn" id="12_81klo"]
@@ -1145,6 +1145,7 @@ size = Vector2(141, 11)
 
 [node name="Game" type="Node2D"]
 position = Vector2(4652, -126)
+script = ExtResource("1_vm72l")
 metadata/_edit_horizontal_guides_ = [-194.0]
 
 [node name="Player" parent="." groups=["Player"] instance=ExtResource("1_ebmjs")]
@@ -1352,25 +1353,25 @@ position = Vector2(-4663, 32)
 position = Vector2(-3458, 0)
 
 [node name="Checkpoint3" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(5, -32)
+position = Vector2(-2481, -448)
 
 [node name="Checkpoint4" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(1733, -689)
+position = Vector2(5, -32)
 
 [node name="Checkpoint5" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(2818, 64)
+position = Vector2(1728, -688)
 
 [node name="Checkpoint6" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
+position = Vector2(2818, 64)
+
+[node name="Checkpoint7" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
 position = Vector2(4391, 192)
 
 [node name="Utilities" type="Node" parent="."]
 
 [node name="AudioStreamPlayer" parent="Utilities" instance=ExtResource("8_v158k")]
+process_mode = 3
 volume_db = 15.677
-
-[node name="SaverLoader" type="Node" parent="Utilities"]
-unique_name_in_owner = true
-script = ExtResource("8_h4fw4")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="Utilities"]
 

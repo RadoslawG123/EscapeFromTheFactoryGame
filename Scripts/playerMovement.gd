@@ -71,6 +71,9 @@ var checkpointPosition := STARTING_POSITION
 
 func _ready():
 	set_meta("tag", "player")
+	# Default respawn point is where the player is placed in the scene.
+	# Checkpoints and loading a saved game overwrite it later.
+	checkpointPosition = position
 
 func _physics_process(delta):
 	#print("isDashing: ", isDashing)

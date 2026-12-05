@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3 uid="uid://c7bw33r5upsgg"]
+[gd_scene load_steps=24 format=3 uid="uid://c7bw33r5upsgg"]
 
 [ext_resource type="Script" uid="uid://dbxi1eij2h00q" path="res://Scripts/main_menu.gd" id="1_28flt"]
 [ext_resource type="Texture2D" uid="uid://dw8yeht3eibs8" path="res://Assets/Tileset/factory_.png" id="2_ce3w2"]
@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://d3h7eqgdb8th4" path="res://Scenes/player.tscn" id="5_n45e2"]
 [ext_resource type="PackedScene" uid="uid://n5tv8pumcq4r" path="res://Scenes/jum_pad.tscn" id="5_opfnp"]
 [ext_resource type="FontFile" uid="uid://7jhs4l160kqf" path="res://Assets/Fonts/bitByBit_ [font].ttf" id="7_cp0ys"]
-[ext_resource type="PackedScene" uid="uid://ca6g1hsm0lgdq" path="res://Scenes/checkpoint.tscn" id="8_yhxw7"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_16hvj"]
 bg_color = Color(0, 0, 0, 1)
@@ -1262,10 +1261,6 @@ position = Vector2(175, 252.5)
 unique_name_in_owner = true
 z_index = -1
 position = Vector2(105.5, 249.5)
-
-[node name="Checkpoint" parent="CanvasLayer" instance=ExtResource("8_yhxw7")]
-visible = false
-position = Vector2(110.5, 248)
 
 [node name="TitleTextAnimation" type="AnimationPlayer" parent="."]
 libraries = {
