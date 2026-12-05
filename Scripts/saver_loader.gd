@@ -2,6 +2,7 @@ extends Node
 
 var current_bonus_coins: int = 0
 var collected_coins_ids: Array = []
+var last_checkpoint: int = 0
 
 func _ready() -> void:
 	if FileAccess.file_exists("user://savegame.tres"):
@@ -41,7 +42,8 @@ func save_game():
 			saved_game.checkpoint_position = old_save.checkpoint_position
 			saved_game.deaths = old_save.deaths
 			saved_game.game_time = old_save.game_time
-		
+	
+	saved_game.last_checkpoint = last_checkpoint
 	saved_game.bonus_coins = current_bonus_coins
 	saved_game.collected_coins_ids = collected_coins_ids
 		
@@ -54,6 +56,7 @@ func load_game():
 	# Some variables to gloabl variables
 	current_bonus_coins = saved_game.bonus_coins
 	collected_coins_ids = saved_game.collected_coins_ids
+	last_checkpoint = saved_game.last_checkpoint
 	
 	## Instances
 	var player: Player = get_tree().get_first_node_in_group("Player")
@@ -62,5 +65,6 @@ func load_game():
 	## Checking if player and gui are rechable then loading variables
 	if player != null and gui != null:
 		player.position = saved_game.checkpoint_position
+		player.checkpointPosition = saved_game.checkpoint_position
 		player.deaths = saved_game.deaths
 		gui.seconds = saved_game.game_time
