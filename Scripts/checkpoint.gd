@@ -1,11 +1,11 @@
 extends Node2D
 
-## Checkpoint number in the level (1 = start, then in the order the player reaches them).
-## Must be unique and greater than 0; set it in the Inspector for each checkpoint instance.
-@export var index: int = 0
-
 @onready var player: Player = %Player
 @onready var sprite: Sprite2D = $Sprite2D
+
+## Checkpoint number in the level (1 = start, then in the order the player reaches them).
+## Must be unique and greater than 0
+var index: int = 0
 
 const ACTIVE_TEXTURE := preload("res://Assets/Others/Map_Markers_Flagpole.png")
 
