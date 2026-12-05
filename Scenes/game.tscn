@@ -1353,15 +1353,18 @@ position = Vector2(-4663, 32)
 position = Vector2(-3458, 0)
 
 [node name="Checkpoint3" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(5, -32)
+position = Vector2(-2481, -448)
 
 [node name="Checkpoint4" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(1733, -689)
+position = Vector2(5, -32)
 
 [node name="Checkpoint5" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
-position = Vector2(2818, 64)
+position = Vector2(1728, -688)
 
 [node name="Checkpoint6" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
+position = Vector2(2818, 64)
+
+[node name="Checkpoint7" parent="Checkpoints" instance=ExtResource("7_1l0tm")]
 position = Vector2(4391, 192)
 
 [node name="Utilities" type="Node" parent="."]
