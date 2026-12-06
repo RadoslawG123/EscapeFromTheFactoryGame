@@ -11,12 +11,14 @@ config_version=5
 [application]
 
 config/name="Escape from the factory"
+config/version="0.1.0"
 run/main_scene="uid://c7bw33r5upsgg"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
+Telemetry="*res://Scripts/Telemetry.gd"
 SaverLoader="*res://Scripts/saver_loader.gd"
 
 [display]
@@ -84,3 +86,8 @@ exit={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+
+[telemetry]
+
+enabled=true
+api_url="http://127.0.0.1:8000/events"
