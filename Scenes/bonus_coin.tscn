@@ -77,7 +77,7 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k06y5"]
 size = Vector2(16, 16)
 
-[node name="BonusCoin" type="Node2D"]
+[node name="BonusCoin" type="Node2D" groups=["Coins"]]
 script = ExtResource("1_makjp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

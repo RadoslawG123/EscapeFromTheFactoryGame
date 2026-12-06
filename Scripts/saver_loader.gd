@@ -1,7 +1,9 @@
 extends Node
 
-var current_bonus_coins: int = 0
-var collected_coins_ids: Array = []
+# Coins (segment numbers) secured by reaching the next checkpoint; saved in the save file.
+var secured_coins: Array[int] = []
+# Coins picked up but not secured yet; lost on death, never saved.
+var pending_coins: Array[int] = []
 var last_checkpoint: int = 0
 
 func _ready() -> void:
@@ -25,6 +27,22 @@ func _pause_game() -> void:
 	if pause_menu != null:
 		pause_menu.pause_game()
 
+## Coin picked up: not secured until the next checkpoint (or the end of the level).
+func pick_coin(segment: int) -> void:
+	if segment not in pending_coins:
+		pending_coins.append(segment)
+
+## Player died: all coins not secured yet are lost.
+func lose_pending_coins() -> void:
+	pending_coins.clear()
+
+## New checkpoint or the end of the level reached: picked coins become secured.
+func secure_pending_coins() -> void:
+	for segment in pending_coins:
+		if segment not in secured_coins:
+			secured_coins.append(segment)
+	pending_coins.clear()
+
 func save_game():
 	## Instances
 	var player: Player = get_tree().get_first_node_in_group("Player")
@@ -42,10 +60,9 @@ func save_game():
 			saved_game.checkpoint_position = old_save.checkpoint_position
 			saved_game.deaths = old_save.deaths
 			saved_game.game_time = old_save.game_time
-	
+		
 	saved_game.last_checkpoint = last_checkpoint
-	saved_game.bonus_coins = current_bonus_coins
-	saved_game.collected_coins_ids = collected_coins_ids
+	saved_game.secured_coins = secured_coins
 		
 	ResourceSaver.save(saved_game, "user://savegame.tres")
 	print("The game is saved!")
@@ -54,8 +71,8 @@ func load_game():
 	var saved_game:SavedGame = load("user://savegame.tres")
 	
 	# Some variables to gloabl variables
-	current_bonus_coins = saved_game.bonus_coins
-	collected_coins_ids = saved_game.collected_coins_ids
+	secured_coins = saved_game.secured_coins.duplicate()
+	pending_coins.clear()
 	last_checkpoint = saved_game.last_checkpoint
 	
 	## Instances

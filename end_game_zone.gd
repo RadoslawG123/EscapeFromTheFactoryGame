@@ -34,6 +34,8 @@ func _on_body_entered(body):
 	if body == playerBody and not has_triggered:
 		has_triggered = true
 		ui_victory_label.visible = true
+		# Coins picked in the last segment are secured at the end of the level.
+		SaverLoader.secure_pending_coins()
 		start_end_sequence()
 
 func start_end_sequence():

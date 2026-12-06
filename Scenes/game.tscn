@@ -1215,25 +1215,25 @@ position = Vector2(-3085, 4)
 
 [node name="BonusCoins" type="Node2D" parent="."]
 
-[node name="BonusCoin1" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin1" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(-4616, 23)
 
-[node name="BonusCoin2" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin2" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(-2450, -262)
 
-[node name="BonusCoin3" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin3" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(-374, -43)
 
-[node name="BonusCoin4" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin4" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(1302, -109)
 
-[node name="BonusCoin5" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin5" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(2180, -160)
 
-[node name="BonusCoin6" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin6" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(4506, -349)
 
-[node name="BonusCoin7" parent="BonusCoins" instance=ExtResource("6_vm72l")]
+[node name="Coin7" parent="BonusCoins" instance=ExtResource("6_vm72l")]
 position = Vector2(3863, 50)
 
 [node name="MovingBlocks" type="Node2D" parent="."]
