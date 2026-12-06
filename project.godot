@@ -35,6 +35,7 @@ GUI=""
 PauseMenuScreen=""
 MovingBlocks=""
 Camera=""
+Coins=""
 
 [input]
 

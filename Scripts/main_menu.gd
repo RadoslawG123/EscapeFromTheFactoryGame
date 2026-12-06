@@ -17,8 +17,8 @@ func _on_start_button_pressed() -> void:
 	if FileAccess.file_exists("user://savegame.tres"):
 		dir.remove("savegame.tres")
 		
-	SaverLoader.current_bonus_coins = 0
-	SaverLoader.collected_coins_ids = []
+	SaverLoader.secured_coins = []
+	SaverLoader.pending_coins = []
 	SaverLoader.last_checkpoint = 0
 	
 	get_tree().set_auto_accept_quit(false)

@@ -10,8 +10,12 @@ var seconds: int = 0
 var h: int
 var m: int
 var s: int
+var total_coins: int = 0
 
 @export var player: Player
+
+func _ready() -> void:
+	total_coins = get_tree().get_nodes_in_group("Coins").size()
 
 func _process(_delta: float) -> void:
 	update()
@@ -25,7 +29,13 @@ func _on_timer_timeout() -> void:
 
 func update():
 	deathsLabel.text = str(player.deaths)
-	coinsLabel.text = str(SaverLoader.current_bonus_coins)
+	
+	var secured := SaverLoader.secured_coins.size()
+	var pending := SaverLoader.pending_coins.size()
+	if pending > 0:
+		coinsLabel.text = "%d+%d/%d" % [secured, pending, total_coins]
+	else:
+		coinsLabel.text = "%d/%d" % [secured, total_coins]
 	
 	if seconds > 0:
 		if seconds < 3600:
