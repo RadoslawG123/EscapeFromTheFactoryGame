@@ -3,7 +3,8 @@ extends Node
 ## Telemetry client (D2), registered as the autoload "Telemetry".
 ## Builds gameplay events in the format expected by POST /events of the
 ## telemetry API (events.py in game-telemetry-pipeline) and sends them,
-## one request at a time, in the order they happened (D20).
+## one request at a time, in the order they happened (D20). When the API or
+## its database is temporarily unreachable, the event is sent again later.
 ##
 ## Usage: Telemetry.track("player_died", {"x": 120.0, "y": -48.0})
 ##
@@ -27,6 +28,10 @@ const SCHEMA_VERSION := 1
 ## (the HTTPRequest default) a hanging connection would block the queue forever.
 const REQUEST_TIMEOUT := 10.0
 
+## Seconds to wait before sending an event again after a temporary problem
+## (no answer from the API, or 503: database not reachable).
+const RETRY_DELAY := 5.0
+
 var enabled := false
 var api_url := ""
 var game_version := ""
@@ -46,6 +51,8 @@ var _queue: Array[Dictionary] = []
 var _http: HTTPRequest
 # True from the start of a request until its answer (or failure) arrives.
 var _sending := false
+# Counts down RETRY_DELAY after a temporary problem; created in _ready().
+var _retry_timer: Timer
 
 
 func _ready() -> void:
@@ -68,13 +75,19 @@ func _ready() -> void:
 	session_id = _uuid_v4()
 
 	# Keep working while the game is paused (get_tree().paused); otherwise a
-	# request in progress would stop until the player resumes the game.
-	# The HTTPRequest child inherits this mode.
+	# request in progress or the retry countdown would stop until the player
+	# resumes the game. The HTTPRequest and Timer children inherit this mode.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_http = HTTPRequest.new()
 	_http.timeout = REQUEST_TIMEOUT
 	_http.request_completed.connect(_on_request_completed)
 	add_child(_http)
+
+	_retry_timer = Timer.new()
+	_retry_timer.one_shot = true
+	_retry_timer.wait_time = RETRY_DELAY
+	_retry_timer.timeout.connect(_send_next)
+	add_child(_retry_timer)
 
 	print("Telemetry enabled: player %s, session %s, started at %s"
 			% [player_id, session_id, _utc_now()])
@@ -82,8 +95,8 @@ func _ready() -> void:
 
 ## Records one gameplay event. event_type is the event name (D19), fields are
 ## the event's own fields, e.g. {"x": 120.0, "y": -48.0} for player_died.
-## The envelope (D18) is created here, once: a retry (step 4a-3b) sends the
-## same event_id and occurred_at, so the API can drop duplicates (D27).
+## The envelope (D18) is created here, once: a retry sends the same event_id
+## and occurred_at, so the API can drop duplicates (D27).
 func track(event_type: String, fields: Dictionary = {}) -> void:
 	if not enabled:
 		return
@@ -106,10 +119,11 @@ func track(event_type: String, fields: Dictionary = {}) -> void:
 
 
 ## Sends the oldest waiting event, unless a request is already in progress
-## (HTTPRequest handles one request at a time). Called after every new event
-## and after every finished request, so the queue empties itself in order.
+## (HTTPRequest handles one request at a time) or the retry delay is not over
+## yet (the timer calls this function itself when it is). Called after every
+## new event and after every finished request, so the queue empties itself in order.
 func _send_next() -> void:
-	if _sending or _queue.is_empty():
+	if _sending or _queue.is_empty() or not _retry_timer.is_stopped():
 		return
 
 	_sending = true
@@ -134,17 +148,22 @@ func _on_request_completed(result: int, response_code: int,
 	var event_type: String = _queue.front()["event_type"]
 	var answer := body.get_string_from_utf8()
 
-	if result != HTTPRequest.RESULT_SUCCESS:
-		# No answer: the API is not running, the connection broke or the time
-		# limit passed. Step 4a-3b will keep the event and retry instead.
-		push_warning("Telemetry: %s not sent, no answer from the API (result %d)."
-				% [event_type, result])
-	elif response_code >= 200 and response_code < 300:
+	if result != HTTPRequest.RESULT_SUCCESS or response_code == 503:
+		# Temporary problem: no answer (the API is not running, the connection
+		# broke or the time limit passed) or 503 (the database is not reachable).
+		# The event stays at the front of the queue and is sent again later;
+		# events recorded meanwhile wait behind it, so the order is kept.
+		push_warning("Telemetry: %s not sent (result %d, code %d), retrying in %s s."
+				% [event_type, result, response_code, RETRY_DELAY])
+		_retry_timer.start()
+		return
+
+	if response_code >= 200 and response_code < 300:
 		# 202 accepted or 202 duplicate (D28): stored in the database either way.
 		print("Telemetry: %s sent (%d %s)." % [event_type, response_code, answer])
 	else:
-		# 422: the event is invalid (a bug in the game). 503: the database is
-		# not reachable (4a-3b will retry). Other codes: a bug on the server.
+		# 422: the event is invalid (a bug in the game); other codes, e.g. 500:
+		# a bug on the server. Sending again would not help (D28).
 		push_error("Telemetry: %s rejected by the API (%d): %s"
 				% [event_type, response_code, answer])
 
