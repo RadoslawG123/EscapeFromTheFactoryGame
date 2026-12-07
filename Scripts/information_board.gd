@@ -11,7 +11,6 @@ func _on_information_board_entered(body: Node2D) -> void:
 	if body.name == "Player":
 		label.text = text
 		control.visible = true
-		print("SHOWING")
 
 
 func _on_information_board_exited(body: Node2D) -> void:

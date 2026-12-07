@@ -107,10 +107,8 @@ func _load_or_create_player_id() -> String:
 ## cryptographically secure source, so IDs of different players do not collide (D27).
 func _uuid_v4() -> String:
 	var bytes := _crypto.generate_random_bytes(16)
-	print("BYTES | Before:", bytes[6], " ", bytes[8])
 	bytes[6] = (bytes[6] & 0x0f) | 0x40  # version 4: first hex digit of the 3rd group is "4"
 	bytes[8] = (bytes[8] & 0x3f) | 0x80  # RFC variant: 4th group starts with 8, 9, a or b
-	print("BYTES | After:", bytes[6], " ", bytes[8])
 	var hex := bytes.hex_encode()
 	return "%s-%s-%s-%s-%s" % [
 		hex.substr(0, 8), hex.substr(8, 4), hex.substr(12, 4),
