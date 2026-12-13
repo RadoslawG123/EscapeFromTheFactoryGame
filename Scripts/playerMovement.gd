@@ -283,7 +283,7 @@ func wall_jump(direction, delta):
 	jumpPadActivate = false
 	
 	if raycasts():
-		print(prev_direction)
+		#print(prev_direction)
 		velocity.x = SPEED*1.3 * -prev_direction * delta
 	velocity.y = JUMP_VELOCITY*1.1 * delta
 	sprite.play("AirIdle")
@@ -351,7 +351,7 @@ func _on_timer_timeout() -> void:
 
 ## Timeout - changing state after dash perform
 func _on_dash_timer_timeout() -> void:
-	print("Dash ends")
+	#print("Dash ends")
 
 	if is_on_floor():
 		canDash = true
