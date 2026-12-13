@@ -56,13 +56,13 @@ var _retry_timer: Timer
 
 
 func _ready() -> void:
-	enabled = ProjectSettings.get_setting(SETTING_ENABLED, false)
+	enabled = _setting(SETTING_ENABLED, false)
 	if not enabled:
 		print("Telemetry is disabled.")
 		return
 
-	game_version = ProjectSettings.get_setting(SETTING_VERSION, "")
-	api_url = ProjectSettings.get_setting(SETTING_API_URL, "")
+	game_version = _setting(SETTING_VERSION, "")
+	api_url = _setting(SETTING_API_URL, "")
 	# Without these values every event would be rejected by the API (422)
 	# or could not be sent at all, so telemetry is switched off instead.
 	if game_version.is_empty() or api_url.is_empty():
@@ -92,6 +92,13 @@ func _ready() -> void:
 	print("Telemetry enabled: player %s, session %s, started at %s"
 			% [player_id, session_id, _utc_now()])
 
+## Returns a project setting, taking feature-tag overrides into account
+## (e.g. telemetry/enabled.debug=true in debug builds). get_setting() ignores
+## them; get_setting_with_override() has no default value, hence has_setting().
+func _setting(setting_name: String, default_value: Variant) -> Variant:
+	if not ProjectSettings.has_setting(setting_name):
+		return default_value
+	return ProjectSettings.get_setting_with_override(setting_name)
 
 ## Records one gameplay event. event_type is the event name (D19), fields are
 ## the event's own fields, e.g. {"x": 120.0, "y": -48.0} for player_died.
