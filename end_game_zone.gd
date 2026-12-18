@@ -8,8 +8,10 @@ extends Area2D
 # ZMIENNE DO TEKSTÓW Z KOŃCOWEGO EKRANU
 @onready var your_deaths_label: Label = victory_text.get_node("%YourDeathsLabel")
 @onready var your_time_label: Label = victory_text.get_node("%YourTimeLabel")
+@onready var your_coins_label: Label = victory_text.get_node("%YourCoinsLabel")
 @onready var best_deaths_label: Label = victory_text.get_node("%BestDeathsLabel")
 @onready var best_time_label: Label = victory_text.get_node("%BestTimeLabel")
+@onready var best_coins_label: Label = victory_text.get_node("%BestCoinsLabel")
 
 # ZMIENNE DO PRZYPISANIA W INSPEKTORZE
 @export var playerBody: CharacterBody2D  # Przeciągnij tu swojego graacza
@@ -94,6 +96,9 @@ func save_game_results():
 	if gui.seconds < saved_records.game_time_record:
 		saved_records.game_time_record = gui.seconds
 	
+	if SaverLoader.secured_coins.size() > saved_records.coins_record:
+		saved_records.coins_record = SaverLoader.secured_coins.size()
+	
 	ResourceSaver.save(saved_records, records_path)
 	
 func load_game_results():
@@ -102,11 +107,13 @@ func load_game_results():
 	var h = int(gui.seconds / 3600)
 	var m = int(gui.seconds / 60) - h * 60
 	var s = gui.seconds - m * 60 - h * 3600
-	your_deaths_label.text = "Your deaths: " + str(player.deaths)
-	your_time_label.text = "Your time: %02d:%02d:%02d" % [h, m, s]
+	your_deaths_label.text = " : " + str(player.deaths)
+	your_time_label.text = " : %02d:%02d:%02d" % [h, m, s]
+	your_coins_label.text = " : " + str(SaverLoader.secured_coins.size()) + " / " + str(gui.total_coins)
 	
 	h = int(saved_records.game_time_record / 3600)
 	m = int(saved_records.game_time_record / 60) - h * 60
 	s = saved_records.game_time_record - m * 60 - h * 3600
-	best_deaths_label.text = "Best deaths: " + str(saved_records.deaths_record)
-	best_time_label.text = "Best time: %02d:%02d:%02d" % [h, m, s]
+	best_deaths_label.text = " : " + str(saved_records.deaths_record)
+	best_time_label.text = " : %02d:%02d:%02d" % [h, m, s]
+	best_coins_label.text = " : " + str(saved_records.coins_record) + " / " + str(gui.total_coins)
