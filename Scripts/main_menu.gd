@@ -17,14 +17,7 @@ func _on_load_button_pressed() -> void:
 
 ## Start
 func _on_start_button_pressed() -> void:
-	## Removing save file
-	var dir = DirAccess.open("user://")
-	if FileAccess.file_exists("user://savegame.tres"):
-		dir.remove("savegame.tres")
-		
-	SaverLoader.secured_coins = []
-	SaverLoader.pending_coins = []
-	SaverLoader.last_checkpoint = 0
+	SaverLoader.start_new_game()
 	
 	get_tree().set_auto_accept_quit(false)
 	

@@ -38,6 +38,9 @@ func _on_body_entered(body):
 		ui_victory_label.visible = true
 		# Coins picked in the last segment are secured at the end of the level.
 		SaverLoader.secure_pending_coins()
+		# The finished run cannot be continued: removes the save file
+		# and blocks saving until a new game.
+		SaverLoader.complete_game()
 		start_end_sequence()
 
 func start_end_sequence():
