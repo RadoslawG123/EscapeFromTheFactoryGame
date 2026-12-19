@@ -1,7 +1,7 @@
 extends Area2D
 
 @onready var control: Control = $Control
-@onready var label: Label = $Control/TextureRect/Label
+@onready var label: Label = $Control/Box/Label
 @export var text: String
 
 func _ready() -> void:
