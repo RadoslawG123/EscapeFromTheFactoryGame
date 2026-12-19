@@ -5,6 +5,9 @@ var secured_coins: Array[int] = []
 # Coins picked up but not secured yet; lost on death, never saved.
 var pending_coins: Array[int] = []
 var last_checkpoint: int = 0
+# Set when the level is completed: the finished run is not saved again
+# (e.g. by Exit in the pause menu on the end screen), so it cannot be continued.
+var game_completed: bool = false
 
 func _ready() -> void:
 	if FileAccess.file_exists("user://savegame.tres"):
@@ -43,7 +46,30 @@ func secure_pending_coins() -> void:
 			secured_coins.append(segment)
 	pending_coins.clear()
 
+## New game: removes the save file and resets the state of the previous run.
+func start_new_game() -> void:
+	_delete_save_file()
+	secured_coins.clear()
+	pending_coins.clear()
+	last_checkpoint = 0
+	game_completed = false
+
+## Level completed: removes the save file and blocks saving until a new game,
+## so the finished run cannot be continued and completed again.
+## Coins stay in memory: the GUI and the end screen still show them.
+func complete_game() -> void:
+	game_completed = true
+	_delete_save_file()
+
+func _delete_save_file() -> void:
+	if FileAccess.file_exists("user://savegame.tres"):
+		DirAccess.open("user://").remove("savegame.tres")
+
 func save_game():
+	# A completed run is not saved again.
+	if game_completed:
+		return
+	
 	## Instances
 	var player: Player = get_tree().get_first_node_in_group("Player")
 	var gui: Control = get_tree().get_first_node_in_group("GUI")
