@@ -31,19 +31,39 @@ func _pause_game() -> void:
 		pause_menu.pause_game()
 
 ## Coin picked up: not secured until the next checkpoint (or the end of the level).
-func pick_coin(segment: int) -> void:
-	if segment not in pending_coins:
-		pending_coins.append(segment)
+## coin: number of the coin, the same as the segment it lies in (node "CoinN").
+func pick_coin(coin: int) -> void:
+	if coin in pending_coins:
+		return
+	pending_coins.append(coin)
+	# segment: where the player is now (the last checkpoint reached); usually
+	# the same as coin, but not when the player went back for an earlier coin.
+	Telemetry.track("coin_picked", {"coin": coin, "segment": last_checkpoint})
 
 ## Player died: all coins not secured yet are lost.
+## Sends coin_lost only when there was something to lose (the API rejects an
+## empty list). The level connects this after player_died, so it comes second.
 func lose_pending_coins() -> void:
+	if pending_coins.is_empty():
+		return
+	# duplicate(): the event is sent later, and the list is cleared right below;
+	# without a copy the event would hold the same, already empty list.
+	Telemetry.track("coin_lost", {"coins": pending_coins.duplicate()})
 	pending_coins.clear()
 
 ## New checkpoint or the end of the level reached: picked coins become secured.
-func secure_pending_coins() -> void:
-	for segment in pending_coins:
-		if segment not in secured_coins:
-			secured_coins.append(segment)
+## checkpoint: number of the checkpoint, or LEVEL_END (8) from end_game_zone.gd
+## at the end of the level. Sends coin_secured only when coins were picked.
+func secure_pending_coins(checkpoint: int) -> void:
+	if pending_coins.is_empty():
+		return
+	for coin in pending_coins:
+		if coin not in secured_coins:
+			secured_coins.append(coin)
+	Telemetry.track("coin_secured", {
+		"coins": pending_coins.duplicate(),
+		"checkpoint": checkpoint,
+	})
 	pending_coins.clear()
 
 ## New game: removes the save file and resets the state of the previous run.

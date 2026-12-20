@@ -24,7 +24,8 @@ func _on_body_entered(body: Node2D) -> void:
 	# ignores respawning inside the current checkpoint and walking back.
 	if body.name == "Player" and index > SaverLoader.last_checkpoint:
 		SaverLoader.last_checkpoint = index
-		SaverLoader.secure_pending_coins()
+		Telemetry.track("checkpoint_reached", {"checkpoint": index})
+		SaverLoader.secure_pending_coins(index)
 		player.checkpointPosition = position
 		sprite.texture = ACTIVE_TEXTURE
 		SaverLoader.save_game()

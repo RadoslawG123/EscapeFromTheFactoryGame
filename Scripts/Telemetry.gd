@@ -101,6 +101,8 @@ func _ready() -> void:
 
 	print("Telemetry enabled: player %s, session %s, started at %s"
 			% [player_id, session_id, _utc_now()])
+	# The first event of every session (seq 1): the game was launched.
+	track("session_started")
 
 
 ## Returns a project setting, taking feature-tag overrides into account

@@ -18,8 +18,17 @@ func _ready() -> void:
 	# takes no arguments and would not be called with one.
 	player.died.connect(SaverLoader.lose_pending_coins.unbind(1))
 	
-	if FileAccess.file_exists("user://savegame.tres"):
+	# Continue is possible only with a save file; Start deletes it
+	# (SaverLoader.start_new_game) before the level is opened.
+	var continuing := FileAccess.file_exists("user://savegame.tres")
+	if continuing:
 		SaverLoader.load_game()
+	# After load_game(): segment is the last checkpoint from the save
+	# (0 in a new game, before the first checkpoint is reached).
+	Telemetry.track("level_started", {
+		"mode": "continue" if continuing else "new_game",
+		"segment": SaverLoader.last_checkpoint,
+	})
 
 
 ## Reports the death with the player's position in level coordinates
