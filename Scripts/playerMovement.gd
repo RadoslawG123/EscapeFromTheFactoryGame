@@ -4,7 +4,9 @@ class_name Player
 
 ## Signals
 # Emitted once when the player dies (start of the death animation).
-signal died
+# killer is the body that touched the spikes hitbox (a TileMap or an obstacle);
+# the level script uses it to tell what killed the player (telemetry, D32).
+signal died(killer: Node2D)
 # Emitted when the player has been moved back to the respawn point.
 signal respawned
 
@@ -319,7 +321,8 @@ func run(direction, delta):
 	if not direction == 0:
 		sprite.flip_h = direction < 0
 	
-func die():
+## killer: the body that killed the player, passed on with the died signal.
+func die(killer: Node2D):
 	# Ignore further spike contacts while already dead (e.g. touching
 	# tile spikes and a moving spike block at the same time).
 	if state == States.DEAD:
@@ -331,7 +334,7 @@ func die():
 	state = States.DEAD
 	sprite.play("Die")
 	death_timer.start()
-	died.emit()
+	died.emit(killer)
 
 func jump_pad():
 	jumpPadActivate = true
@@ -365,8 +368,8 @@ func _on_dash_timer_timeout() -> void:
 	#canDash = true
 
 ## Touches the spikes
-func _on_spikes_entered(_body: Node2D) -> void:
-	die()
+func _on_spikes_entered(body: Node2D) -> void:
+	die(body)
 
 func _on_wall_jump_timer_timeout() -> void:
 	doWallJump = false

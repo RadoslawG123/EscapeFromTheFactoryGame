@@ -23,6 +23,10 @@ extends Area2D
 @export var pan_offset_y := -50.0 # O ile pikseli kamera ma iść w górę (minus to góra)
 @export var animation_duration := 10.0 # Czas trwania animacji w sekundach
 
+## Number sent as the checkpoint of coin_secured when coins are secured at the
+## end of the level: one more than the last checkpoint (7), as LEVEL_END in
+## events.py (D32).
+const LEVEL_END := 8
 var has_triggered = false
 var records_path = "user://records.tres"
 
@@ -37,10 +41,17 @@ func _on_body_entered(body):
 		has_triggered = true
 		ui_victory_label.visible = true
 		# Coins picked in the last segment are secured at the end of the level.
-		SaverLoader.secure_pending_coins()
+		SaverLoader.secure_pending_coins(LEVEL_END)
 		# The finished run cannot be continued: removes the save file
 		# and blocks saving until a new game.
 		SaverLoader.complete_game()
+		# The game's own counters, after the last coins are secured; the ETL
+		# compares them with the events to check that none were lost (D32).
+		Telemetry.track("level_completed", {
+			"game_time": gui.seconds,
+			"deaths": player.deaths,
+			"coins": SaverLoader.secured_coins.size(),
+		})
 		start_end_sequence()
 
 func start_end_sequence():

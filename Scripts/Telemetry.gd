@@ -6,11 +6,14 @@ extends Node
 ## one request at a time, in the order they happened (D20). When the API or
 ## its database is temporarily unreachable, the event is sent again later.
 ##
-## Usage: Telemetry.track("player_died", {"x": 120.0, "y": -48.0})
+## Usage: Telemetry.track("checkpoint_reached", {"checkpoint": 3})
 ##
 ## Configuration (Project Settings, saved in project.godot):
 ## - application/config/version: game version sent with every event (D3),
-## - telemetry/enabled: when false, track() does nothing and no file is created,
+## - telemetry/enabled: when false, track() does nothing and no file is created.
+##   It is false in project.godot and switched on by the override
+##   telemetry/enabled.debug=true, so telemetry works only in debug builds
+##   (the editor and debug exports), never in a release export by accident,
 ## - telemetry/api_url: address of POST /events.
 
 const SETTING_ENABLED := "telemetry/enabled"
@@ -21,8 +24,9 @@ const SETTING_VERSION := "application/config/version"
 ## game does not create a new player.
 const PLAYER_FILE := "user://telemetry.cfg"
 
-## Version of the event format; must match schema_version in events.py.
-const SCHEMA_VERSION := 1
+## Version of the event format; must match schema_version in events.py
+## (2 since D32: seq in the envelope and the full set of event types).
+const SCHEMA_VERSION := 2
 
 ## Seconds to wait for the API before giving up on a request. Without a limit
 ## (the HTTPRequest default) a hanging connection would block the queue forever.
@@ -39,6 +43,12 @@ var game_version := ""
 var player_id := ""
 ## Random ID of this launch of the game, from start to exit.
 var session_id := ""
+
+## Number of the last event recorded in this session (seq, D32): the first
+## event gets 1, the next one 2, and so on. It orders events that have the same
+## occurred_at (e.g. player_died and coin_lost in one frame), and a gap in the
+## numbers shows that an event was lost on the way.
+var _seq := 0
 
 var _crypto := Crypto.new()
 # Lower-case UUID as written by _uuid_v4(), e.g. 3f2b8c1e-9a4d-4e7b-8c2a-1d5e6f708192.
@@ -91,6 +101,9 @@ func _ready() -> void:
 
 	print("Telemetry enabled: player %s, session %s, started at %s"
 			% [player_id, session_id, _utc_now()])
+	# The first event of every session (seq 1): the game was launched.
+	track("session_started")
+
 
 ## Returns a project setting, taking feature-tag overrides into account
 ## (e.g. telemetry/enabled.debug=true in debug builds). get_setting() ignores
@@ -100,20 +113,25 @@ func _setting(setting_name: String, default_value: Variant) -> Variant:
 		return default_value
 	return ProjectSettings.get_setting_with_override(setting_name)
 
+
 ## Records one gameplay event. event_type is the event name (D19), fields are
-## the event's own fields, e.g. {"x": 120.0, "y": -48.0} for player_died.
-## The envelope (D18) is created here, once: a retry sends the same event_id
-## and occurred_at, so the API can drop duplicates (D27).
+## the event's own fields, e.g. {"checkpoint": 3} for checkpoint_reached.
+## The envelope (D18) is created here, once: a retry sends the same event_id,
+## seq and occurred_at, so the API can drop duplicates (D27).
 func track(event_type: String, fields: Dictionary = {}) -> void:
 	if not enabled:
 		return
 
+	# Numbered here, when the event is recorded, not when it is sent: a retry
+	# keeps the same number, like event_id.
+	_seq += 1
 	var event := {
 		"event_id": _uuid_v4(),
 		"event_type": event_type,
 		"schema_version": SCHEMA_VERSION,
 		"player_id": player_id,
 		"session_id": session_id,
+		"seq": _seq,
 		"occurred_at": _utc_now(),
 		"game_version": game_version,
 	}
