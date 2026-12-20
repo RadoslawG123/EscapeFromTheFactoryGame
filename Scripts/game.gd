@@ -2,8 +2,13 @@ extends Node2D
 
 ## Scene of the conveyor-belt spikes (OB_SPIKES, OB_SPIKES2... in the level).
 const CONVEYOR_SPIKES_SCENE := "res://Scenes/Obstacles/OB_Spikes.tscn"
+## Seconds between heartbeat events (D32).
+const HEARTBEAT_INTERVAL := 15.0
 
 @onready var player: Player = %Player
+
+# Sends heartbeat; created in _ready().
+var _heartbeat_timer: Timer
 
 ## Root script of the game level.
 ## Restores the saved game state once all child nodes (player, GUI) are ready
@@ -30,6 +35,15 @@ func _ready() -> void:
 		"segment": SaverLoader.last_checkpoint,
 	})
 
+	# Created in code, not in the scene. Like the rest of the level it is
+	# pausable: it stands still in the pause menu (no heartbeat in pause, D32)
+	# and goes on from where it stopped. The first heartbeat comes after 15 s.
+	_heartbeat_timer = Timer.new()
+	_heartbeat_timer.wait_time = HEARTBEAT_INTERVAL
+	_heartbeat_timer.timeout.connect(_on_heartbeat_timeout)
+	add_child(_heartbeat_timer)
+	_heartbeat_timer.start()
+
 
 ## Reports the death with the player's position in level coordinates
 ## (local to this Game node, the same as positions shown in the editor),
@@ -46,6 +60,23 @@ func _on_player_died(killer: Node2D) -> void:
 		"segment": SaverLoader.last_checkpoint,
 		"cause": death["cause"],
 		"obstacle": death["obstacle"],
+	})
+
+
+## Shows that the level is still being played (D32): when the events of a
+## session stop without level_exited, the last heartbeat tells roughly when
+## and where the player stopped playing (e.g. the game crashed or was killed).
+func _on_heartbeat_timeout() -> void:
+	# On the end screen the level is no longer played: stop for good.
+	if SaverLoader.game_completed:
+		_heartbeat_timer.stop()
+		return
+
+	var position_in_level := to_local(player.global_position)
+	Telemetry.track("heartbeat", {
+		"segment": SaverLoader.last_checkpoint,
+		"x": position_in_level.x,
+		"y": position_in_level.y,
 	})
 
 

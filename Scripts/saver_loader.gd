@@ -17,18 +17,19 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_pause_game()
+		_pause_game("window_close")
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("exit"):
-		_pause_game()
+		_pause_game("esc")
 
 ## Opens the pause menu if the current scene has one
 ## (the main menu and the controls screen do not).
-func _pause_game() -> void:
+## reason: what paused the game, sent with game_paused ("esc" or "window_close").
+func _pause_game(reason: String) -> void:
 	var pause_menu = get_tree().get_first_node_in_group("PauseMenuScreen")
 	if pause_menu != null:
-		pause_menu.pause_game()
+		pause_menu.pause_game(reason)
 
 ## Coin picked up: not secured until the next checkpoint (or the end of the level).
 ## coin: number of the coin, the same as the segment it lies in (node "CoinN").
