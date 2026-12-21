@@ -4,7 +4,8 @@ extends Node
 ## Builds gameplay events in the format expected by POST /events of the
 ## telemetry API (events.py in game-telemetry-pipeline) and sends them,
 ## one request at a time, in the order they happened (D20). When the API or
-## its database is temporarily unreachable, the event is sent again later.
+## its database is temporarily unreachable, the event is sent again later,
+## after a delay that grows with every failed attempt (D34).
 ##
 ## Usage: Telemetry.track("checkpoint_reached", {"checkpoint": 3})
 ##
@@ -14,10 +15,14 @@ extends Node
 ##   It is false in project.godot and switched on by the override
 ##   telemetry/enabled.debug=true, so telemetry works only in debug builds
 ##   (the editor and debug exports), never in a release export by accident,
-## - telemetry/api_url: address of POST /events.
+## - telemetry/api_url: address of POST /events,
+## - telemetry/study_end: end of the study in UTC (D37). From this moment
+##   telemetry stays off, so old builds do not send data after the study.
+##   One value for all builds, without feature-tag overrides.
 
 const SETTING_ENABLED := "telemetry/enabled"
 const SETTING_API_URL := "telemetry/api_url"
+const SETTING_STUDY_END := "telemetry/study_end"
 const SETTING_VERSION := "application/config/version"
 
 ## File with the player ID. Kept apart from the save game, so starting a new
@@ -32,9 +37,22 @@ const SCHEMA_VERSION := 2
 ## (the HTTPRequest default) a hanging connection would block the queue forever.
 const REQUEST_TIMEOUT := 10.0
 
-## Seconds to wait before sending an event again after a temporary problem
-## (no answer from the API, or 503: database not reachable).
-const RETRY_DELAY := 5.0
+## HTTP status codes that mean a temporary problem, so the event is sent again
+## later (D34): 408 the server did not get the whole request in time,
+## 429 too many requests (rate limit, D4), 502 and 504 the reverse proxy got
+## no valid or no timely answer from the API (e.g. the API is restarting),
+## 503 the database is not reachable (D28). Every other code is final (D28).
+const RETRY_CODES := [408, 429, 502, 503, 504]
+
+## Seconds to wait before the first retry after a temporary problem. The delay
+## doubles after every failed attempt (5, 10, 20, 30, 30... s) and goes back to
+## this value after the first final answer from the API.
+const RETRY_DELAY_MIN := 5.0
+
+## Longest delay between retries. Kept short because the queue is only in
+## memory: when the server is back, waiting events are sent at most this many
+## seconds later, so closing the game in the meantime loses less data.
+const RETRY_DELAY_MAX := 30.0
 
 var enabled := false
 var api_url := ""
@@ -55,14 +73,17 @@ var _crypto := Crypto.new()
 var _uuid_regex := RegEx.create_from_string(
 	"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 )
-# Events waiting to be sent, oldest first. Kept only in memory for now (step 4b).
+# Events waiting to be sent, oldest first. Kept only in memory (D34): events
+# not sent before the game is closed are lost.
 var _queue: Array[Dictionary] = []
 # Sends the requests. Created in _ready() only when telemetry is enabled.
 var _http: HTTPRequest
 # True from the start of a request until its answer (or failure) arrives.
 var _sending := false
-# Counts down RETRY_DELAY after a temporary problem; created in _ready().
+# Counts down the delay before a retry; created in _ready().
 var _retry_timer: Timer
+# Delay before the next retry, between RETRY_DELAY_MIN and RETRY_DELAY_MAX.
+var _retry_delay := RETRY_DELAY_MIN
 
 
 func _ready() -> void:
@@ -81,6 +102,12 @@ func _ready() -> void:
 		enabled = false
 		return
 
+	# Checked before the player ID is created: after the study the game neither
+	# sends anything nor writes PLAYER_FILE.
+	if not _is_study_open():
+		enabled = false
+		return
+
 	player_id = _load_or_create_player_id()
 	session_id = _uuid_v4()
 
@@ -93,9 +120,9 @@ func _ready() -> void:
 	_http.request_completed.connect(_on_request_completed)
 	add_child(_http)
 
+	# The wait time is given each time in start(), because it changes (D34).
 	_retry_timer = Timer.new()
 	_retry_timer.one_shot = true
-	_retry_timer.wait_time = RETRY_DELAY
 	_retry_timer.timeout.connect(_send_next)
 	add_child(_retry_timer)
 
@@ -112,6 +139,27 @@ func _setting(setting_name: String, default_value: Variant) -> Variant:
 	if not ProjectSettings.has_setting(setting_name):
 		return default_value
 	return ProjectSettings.get_setting_with_override(setting_name)
+
+
+## Returns true until the end of the study (SETTING_STUDY_END), false afterwards
+## (D37). A missing or invalid date also returns false: it is better to lose
+## data than to send it with no end date, and the red error shows the mistake
+## at the first launch. The date must be in UTC, without an offset such as
+## "+01:00", because Godot ignores the offset without any warning.
+func _is_study_open() -> bool:
+	var study_end: String = _setting(SETTING_STUDY_END, "")
+	# Seconds since 1970-01-01 UTC, or 0 / -1 when the text is not a valid date.
+	var end_time := Time.get_unix_time_from_datetime_string(study_end)
+	if end_time <= 0:
+		push_error("Telemetry disabled: %s is not a valid date: \"%s\"."
+				% [SETTING_STUDY_END, study_end])
+		return false
+
+	if Time.get_unix_time_from_system() >= end_time:
+		print("Telemetry is disabled: the study ended at %s UTC." % study_end)
+		return false
+
+	return true
 
 
 ## Records one gameplay event. event_type is the event name (D19), fields are
@@ -173,15 +221,21 @@ func _on_request_completed(result: int, response_code: int,
 	var event_type: String = _queue.front()["event_type"]
 	var answer := body.get_string_from_utf8()
 
-	if result != HTTPRequest.RESULT_SUCCESS or response_code == 503:
-		# Temporary problem: no answer (the API is not running, the connection
-		# broke or the time limit passed) or 503 (the database is not reachable).
+	if result != HTTPRequest.RESULT_SUCCESS or response_code in RETRY_CODES:
+		# Temporary problem: no answer (the server is not reachable, the
+		# connection broke or the time limit passed) or a code from RETRY_CODES.
 		# The event stays at the front of the queue and is sent again later;
 		# events recorded meanwhile wait behind it, so the order is kept.
-		push_warning("Telemetry: %s not sent (result %d, code %d), retrying in %s s."
-				% [event_type, result, response_code, RETRY_DELAY])
-		_retry_timer.start()
+		push_warning("Telemetry: %s not sent (result %d, code %d), retrying in %d s."
+				% [event_type, result, response_code, int(_retry_delay)])
+		_retry_timer.start(_retry_delay)
+		# Wait twice as long after the next failure, but not longer than the limit.
+		_retry_delay = minf(_retry_delay * 2.0, RETRY_DELAY_MAX)
 		return
+
+	# A final answer: the server works again, so the next problem starts
+	# with the shortest delay.
+	_retry_delay = RETRY_DELAY_MIN
 
 	if response_code >= 200 and response_code < 300:
 		# 202 accepted or 202 duplicate (D28): stored in the database either way.
