@@ -15,12 +15,15 @@ extends Node
 ##   It is false in project.godot and switched on by the override
 ##   telemetry/enabled.debug=true, so telemetry works only in debug builds
 ##   (the editor and debug exports), never in a release export by accident,
-## - telemetry/api_url: address of POST /events.
+## - telemetry/api_url: address of POST /events,
+## - telemetry/study_end: end of the study in UTC (D37). From this moment
+##   telemetry stays off, so old builds do not send data after the study.
+##   One value for all builds, without feature-tag overrides.
 
 const SETTING_ENABLED := "telemetry/enabled"
 const SETTING_API_URL := "telemetry/api_url"
-const SETTING_VERSION := "application/config/version"
 const SETTING_STUDY_END := "telemetry/study_end"
+const SETTING_VERSION := "application/config/version"
 
 ## File with the player ID. Kept apart from the save game, so starting a new
 ## game does not create a new player.
@@ -85,7 +88,6 @@ var _retry_delay := RETRY_DELAY_MIN
 
 func _ready() -> void:
 	enabled = _setting(SETTING_ENABLED, false)
-	
 	if not enabled:
 		print("Telemetry is disabled.")
 		return
