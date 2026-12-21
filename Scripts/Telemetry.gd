@@ -20,6 +20,7 @@ extends Node
 const SETTING_ENABLED := "telemetry/enabled"
 const SETTING_API_URL := "telemetry/api_url"
 const SETTING_VERSION := "application/config/version"
+const SETTING_STUDY_END := "telemetry/study_end"
 
 ## File with the player ID. Kept apart from the save game, so starting a new
 ## game does not create a new player.
@@ -84,6 +85,7 @@ var _retry_delay := RETRY_DELAY_MIN
 
 func _ready() -> void:
 	enabled = _setting(SETTING_ENABLED, false)
+	
 	if not enabled:
 		print("Telemetry is disabled.")
 		return
@@ -95,6 +97,12 @@ func _ready() -> void:
 	if game_version.is_empty() or api_url.is_empty():
 		push_error("Telemetry disabled: set %s and %s in Project Settings."
 				% [SETTING_VERSION, SETTING_API_URL])
+		enabled = false
+		return
+
+	# Checked before the player ID is created: after the study the game neither
+	# sends anything nor writes PLAYER_FILE.
+	if not _is_study_open():
 		enabled = false
 		return
 
@@ -129,6 +137,27 @@ func _setting(setting_name: String, default_value: Variant) -> Variant:
 	if not ProjectSettings.has_setting(setting_name):
 		return default_value
 	return ProjectSettings.get_setting_with_override(setting_name)
+
+
+## Returns true until the end of the study (SETTING_STUDY_END), false afterwards
+## (D37). A missing or invalid date also returns false: it is better to lose
+## data than to send it with no end date, and the red error shows the mistake
+## at the first launch. The date must be in UTC, without an offset such as
+## "+01:00", because Godot ignores the offset without any warning.
+func _is_study_open() -> bool:
+	var study_end: String = _setting(SETTING_STUDY_END, "")
+	# Seconds since 1970-01-01 UTC, or 0 / -1 when the text is not a valid date.
+	var end_time := Time.get_unix_time_from_datetime_string(study_end)
+	if end_time <= 0:
+		push_error("Telemetry disabled: %s is not a valid date: \"%s\"."
+				% [SETTING_STUDY_END, study_end])
+		return false
+
+	if Time.get_unix_time_from_system() >= end_time:
+		print("Telemetry is disabled: the study ended at %s UTC." % study_end)
+		return false
+
+	return true
 
 
 ## Records one gameplay event. event_type is the event name (D19), fields are
