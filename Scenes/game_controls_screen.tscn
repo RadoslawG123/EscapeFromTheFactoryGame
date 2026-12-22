@@ -117,17 +117,17 @@ position = Vector2(7, 20)
 scale = Vector2(3, 3)
 tile_set = SubResource("TileSet_3nyu0")
 format = 2
-layer_0/tile_data = PackedInt32Array(327686, 196609, 4, 458756, 131073, 1, 458760, 327681, 1, 458765, 393217, 3, 458770, 393217, 2, 458758, 393217, 3)
+layer_0/tile_data = PackedInt32Array(458754, 131073, 1, 327684, 196609, 4, 458756, 393217, 3, 458758, 327681, 1, 458768, 393217, 2, 458772, 65537, 5, 458763, 393217, 3)
 
 [node name="Movement" type="Label" parent="."]
 layout_mode = 0
-offset_left = 137.0
-offset_top = 440.0
-offset_right = 513.0
-offset_bottom = 495.0
+offset_left = 61.0
+offset_top = 432.0
+offset_right = 397.0
+offset_bottom = 487.0
 pivot_offset = Vector2(188, 27.5)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
+theme_override_constants/outline_size = 15
 theme_override_fonts/font = ExtResource("3_1tapw")
 theme_override_font_sizes/font_size = 35
 text = "MOVEMENT"
@@ -135,13 +135,13 @@ horizontal_alignment = 1
 
 [node name="Crouch" type="Label" parent="."]
 layout_mode = 0
-offset_left = 528.0
-offset_top = 441.0
-offset_right = 792.0
-offset_bottom = 496.0
+offset_left = 449.0
+offset_top = 432.0
+offset_right = 680.0
+offset_bottom = 476.0
 pivot_offset = Vector2(132, 27.5)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
+theme_override_constants/outline_size = 15
 theme_override_fonts/font = ExtResource("3_1tapw")
 theme_override_font_sizes/font_size = 35
 text = "CROUCH"
@@ -149,13 +149,13 @@ horizontal_alignment = 1
 
 [node name="Dash" type="Label" parent="."]
 layout_mode = 0
-offset_left = 813.0
-offset_top = 442.0
-offset_right = 989.0
-offset_bottom = 497.0
+offset_left = 727.0
+offset_top = 433.0
+offset_right = 881.0
+offset_bottom = 476.0
 pivot_offset = Vector2(88, 27.5)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
+theme_override_constants/outline_size = 15
 theme_override_fonts/font = ExtResource("3_1tapw")
 theme_override_font_sizes/font_size = 35
 text = "DASH"
@@ -163,9 +163,9 @@ horizontal_alignment = 1
 
 [node name="Controls" type="Label" parent="."]
 layout_mode = 0
-offset_left = 173.0
+offset_left = 166.0
 offset_top = 32.0
-offset_right = 1033.0
+offset_right = 1026.0
 offset_bottom = 169.0
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -177,6 +177,19 @@ theme_override_font_sizes/font_size = 100
 text = "Controls"
 horizontal_alignment = 1
 uppercase = true
+
+[node name="Pause" type="Label" parent="."]
+layout_mode = 0
+offset_left = 902.0
+offset_top = 433.0
+offset_right = 1094.0
+offset_bottom = 475.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_fonts/font = ExtResource("3_1tapw")
+theme_override_font_sizes/font_size = 35
+text = "PAUSE"
 
 [node name="PressAnyKeyToStart" type="Label" parent="."]
 layout_mode = 0
