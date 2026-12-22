@@ -14,7 +14,8 @@ config/name="Escape from the factory"
 config/version="0.1.0"
 run/main_scene="uid://c7bw33r5upsgg"
 config/features=PackedStringArray("4.4", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://Assets/Icon/icon.png"
+config/windows_native_icon="res://Assets/Icon/icon.ico"
 
 [autoload]
 
