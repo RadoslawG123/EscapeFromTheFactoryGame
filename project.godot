@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Escape from the factory"
-config/version="0.1.0"
+config/version="1.0.0"
 run/main_scene="uid://c7bw33r5upsgg"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://Assets/Icon/icon.png"
@@ -91,6 +91,8 @@ textures/canvas_textures/default_texture_filter=0
 [telemetry]
 
 api_url="http://127.0.0.1:8000/events"
+api_url.badanie="https://api.escapefromthefactory.pl/events"
+enabled.badanie=true
 enabled.debug=true
 enabled=false
 study_end="2027-01-10T23:00:00"
