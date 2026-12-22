@@ -8,7 +8,7 @@ Graphics made by the author: the message box (`Assets/Others/MessageBox.png`), t
 
 | Asset | Author | Source | License | Files in this project |
 |---|---|---|---|---|
-| Ducky (player character) | Duckhive | https://duckhive.itch.io/ducky | Author's terms: free to use in any way, no credit required | `Assets/Player/` |
+| Ducky (player character, also the game icon) | Duckhive | https://duckhive.itch.io/ducky | Author's terms: free to use in any way, no credit required | `Assets/Player/`, `Assets/Icon/` (icon made from the Idle frame) |
 | factory_ (tileset) | Kevin's Mom's House | https://kevins-moms-house.itch.io/factory | CC0 1.0 | `Assets/Tileset/factory_.png` |
 | bitByBit_ [Font] | Kevin's Mom's House | https://kevins-moms-house.itch.io/bitbybitfont | CC0 1.0 | `Assets/Fonts/bitByBit_ [font].ttf` |
 | 1-bit Pixel Icons (skull, clock, flags) | Nikoichu | https://nikoichu.itch.io/pixel-icons | CC0 1.0 | `Assets/Others/RPG_Creature_Archetypes_Undead_Skull_Death.png`, `Assets/Others/Software_Clock_Time_Wait_2.png`, `Assets/Others/Map_Markers_Flagpole*.png` |
@@ -16,7 +16,7 @@ Graphics made by the author: the message box (`Assets/Others/MessageBox.png`), t
 | Gerald's Keys | Gerald Burke | https://gerald-burke.itch.io/geralds-keys | CC0 1.0 | `Assets/Others/Gerald's Keys/` |
 | Fonts for GB Studio (not used in the game) | Jeremy Oduber | https://jeremyoduber.itch.io/fonts-for-gb-studio | Author's terms: free to modify and distribute | `Assets/Fonts/dark/`, `Assets/Fonts/light/` |
 | Platformer assets pack (forest tileset and background) | BigBuckBunny | https://bigbuckbunny.itch.io/platform-assets-pack | CC0 1.0 | `Assets/Tileset/Tileset.png`, `Assets/Tileset/Background.png` |
-| Game icon (Godot Engine logo) | Andrea Calabró | https://godotengine.org/press/ | CC BY 4.0 | `icon.svg` |
+| Godot Engine logo (not used in the game) | Andrea Calabró | https://godotengine.org/press/ | CC BY 4.0 | `icon.svg` |
 
 ## Music
 
