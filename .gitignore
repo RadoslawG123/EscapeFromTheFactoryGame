@@ -9,3 +9,6 @@
 
 # Ignore exported game folder
 TestBuilds/
+
+# Pixabay music: the license does not allow distributing the files on their own (see CREDITS.md)
+*.mp3

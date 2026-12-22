@@ -10,7 +10,8 @@
 
 - **Game Engine:** Godot Engine
 - **Language:** GDScript
-- **Graphics & Game Design:** MS Paint, GIMP (Custom assets and level design)
+- **Graphics:** free asset packs (see [CREDITS.md](CREDITS.md)) and the author's own sprites made in MS Paint and GIMP
+- **Level Design:** own (used MS Paint for level visualisation)
 
 ## ⭐ Key Features
 
