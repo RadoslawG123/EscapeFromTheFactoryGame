@@ -26,7 +26,8 @@ SaverLoader="*res://Scripts/saver_loader.gd"
 
 window/size/always_on_top=true
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/size/always_on_top.badanie=false
+window/size/mode.badanie=3
 
 [global_group]
 
